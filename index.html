@@ -9,8 +9,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Show the entry doors once per visit; skip them when coming back to Home.
+    // Adding ?door to the address always plays them again.
+    try {
+      if (sessionStorage.getItem('gate-seen') && !/[?&]door\b/.test(location.search))
+        document.documentElement.classList.add('no-gate');
+      sessionStorage.setItem('gate-seen', '1');
+    } catch (e) {}
+  </script>
 </head>
 <body>
+  <div class="gate" id="gate" aria-hidden="true" onclick="this.classList.add('skip')">
+    <div class="door left"><span class="handle"></span></div>
+    <div class="door right"><span class="handle"></span></div>
+    <div class="plate">
+      <span class="lamp"></span>
+      <small>Welcome to the office of</small>
+      <strong>Garvit Jain</strong>
+      <em>Software Developer</em>
+    </div>
+  </div>
   <aside class="shell" id="shell"></aside>
   <script src="site.js"></script>
 
