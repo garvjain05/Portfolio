@@ -48,4 +48,51 @@
       });
     }
   });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gate = document.getElementById('gate');
+    var doorsShown = gate && getComputedStyle(gate).display !== 'none';
+
+    // Clicking the doors jumps to the moment they start to open.
+    if (gate) gate.addEventListener('click', function () {
+      gate.getAnimations({ subtree: true }).forEach(function (a) {
+        if (a.currentTime < 1200) a.currentTime = 1200;
+      });
+    });
+
+    if (still) return;
+
+    // Home page: type out each line in turn.
+    var typed = document.getElementById('typed');
+    if (typed) {
+      var lines = ['Software Developer', 'C++ and Python', 'DSA on LeetCode', 'Web and AI projects'];
+      var line = 0, n = lines[0].length, dir = -1;
+      var tick = function () {
+        n += dir;
+        typed.textContent = lines[line].slice(0, n);
+        var wait = dir > 0 ? 70 : 35;
+        if (dir > 0 && n === lines[line].length) { dir = -1; wait = 1800; }
+        else if (dir < 0 && n === 0) { dir = 1; line = (line + 1) % lines.length; wait = 300; }
+        setTimeout(tick, wait);
+      };
+      setTimeout(tick, doorsShown ? 4200 : 1800);
+    }
+
+    // Cards and timeline entries below the fold rise in as they are reached.
+    if (!('IntersectionObserver' in window)) return;
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        seen.unobserve(e.target);
+        e.target.classList.add('in');
+        setTimeout(function () { e.target.classList.remove('reveal', 'in'); }, 600);
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.card, .timeline > li, .stats').forEach(function (el) {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.classList.add('reveal');
+      seen.observe(el);
+    });
+  });
 })();
